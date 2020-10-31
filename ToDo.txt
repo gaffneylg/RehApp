@@ -1,0 +1,12 @@
+- Document app
+  - RehApp is an app primarily designed for patients who have recently suffered a stroke and are now in the rehabilitation stage of their recovery. It is built to help regain dexterity within their hands and specific finger movement, while the more difficult tasks also aim to help people who have aphasia as a result of the stroke, which is a difficulty to say certain words even while knowing exactly what it is you're trying to say.
+
+- Library of central aphasia images/words
+- light cream/grey background with a green/teal object
+
+
+Post Production:
+- post in marketplace
+- send to hospital wards for notice
+- post in stroke rehab forums
+- post in physio clinics and forums
