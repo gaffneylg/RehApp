@@ -3,4 +3,16 @@
 
     <string name="dummy_button">Dummy Button</string>
     <string name="dummy_content">DUMMY\nCONTENT</string>
+
+    <string name="action_settings">Settings</string>
+    <string name="welcome">Welcome To Reh-App</string>
+    <string name="begin">Please click below to begin.</string>
+    <string name="Begin">Begin</string>
+    <string name="choose">To choose an activity, select from the options below.</string>
+    <string name="drag_button">Drag &amp; Drop Exercise</string>
+    <string name="match_button">Image &amp; Word Matching</string>
+    <string name="gesture_button">Multi-touch Gestures</string>
+    <string name="drag_desc">Drag the circle into the center.</string>
+    <string name="match_desc">Choose the correct word/spelling that matches the image.</string>
+    <string name="gesture_desc">Using multiple digits at once, move the circles into the center.</string>
 </resources>
