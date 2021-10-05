@@ -3,6 +3,9 @@
 
 - Library of central aphasia images/words
 - light cream/grey background with a green/teal object
+- tally up correct answers to get % score
+- save previous X scores to show progress
+- Add links for documentation/research/studies/further exercise
 
 
 Post Production:
