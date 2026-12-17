@@ -174,10 +174,13 @@ private fun TargetBoard(
                         event.changes.forEach { change ->
                             if (change.changedToDownIgnoreConsumed()) {
                                 val freeIndex = dots.indices.filterNot { it in pointerToDot.values }
-                                    .minByOrNull { index ->
+                                    .map { index ->
                                         val position = Offset(dots[index].x * size.width, dots[index].y * size.height)
-                                        (position - change.position).getDistance()
+                                        index to (position - change.position).getDistance()
                                     }
+                                    .filter { (_, distance) -> distance <= dotRadius }
+                                    .minByOrNull { (_, distance) -> distance }
+                                    ?.first
                                 if (freeIndex != null) pointerToDot[change.id] = freeIndex
                             }
                             val dotIndex = pointerToDot[change.id]
