@@ -27,8 +27,8 @@
 19-->[androidx.core:core:1.15.0] /Users/liamgaffney/.gradle/caches/9.9.4/transforms/f5eeeb94a92038ec3d3c4726a26590d4/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
 20        android:debuggable="true"
 21        android:extractNativeLibs="false"
-22        android:label="HandStep"
-22-->/Users/liamgaffney/git/RehApp/app/src/main/AndroidManifest.xml:4:9-33
+22        android:label="RehApp"
+22-->/Users/liamgaffney/git/RehApp/app/src/main/AndroidManifest.xml:4:9-31
 23        android:supportsRtl="true"
 23-->/Users/liamgaffney/git/RehApp/app/src/main/AndroidManifest.xml:5:9-35
 24        android:theme="@android:style/Theme.Material.Light.NoActionBar" >

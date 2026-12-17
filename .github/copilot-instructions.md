@@ -1,4 +1,4 @@
-# HandStep project guidance
+# RehApp project guidance
 
 - This is a native Android application written in Kotlin with Jetpack Compose and Material 3.
 - Keep the minimum SDK at API 26 unless the user requests a different compatibility range.

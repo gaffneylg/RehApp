@@ -84,7 +84,7 @@ MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/liam
 	android:supportsRtl
 		ADDED from /Users/liamgaffney/git/RehApp/app/src/main/AndroidManifest.xml:5:9-35
 	android:label
-		ADDED from /Users/liamgaffney/git/RehApp/app/src/main/AndroidManifest.xml:4:9-33
+		ADDED from /Users/liamgaffney/git/RehApp/app/src/main/AndroidManifest.xml:4:9-31
 	android:allowBackup
 		ADDED from /Users/liamgaffney/git/RehApp/app/src/main/AndroidManifest.xml:3:9-35
 	android:theme

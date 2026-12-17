@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "HandStep"
+rootProject.name = "RehApp"
 include(":app")

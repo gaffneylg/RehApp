@@ -1,6 +1,6 @@
-# HandStep
+# RehApp
 
-HandStep is a small native Android rehabilitation-practice app built with Kotlin and Jetpack Compose. It includes a one-dot reach task, a simultaneous multi-finger coordination task, and a household-object matching task.
+RehApp is a small native Android rehabilitation-practice app built with Kotlin and Jetpack Compose. It includes a one-dot reach task, a multi-dot coordination task, and a household-object matching task.
 
 ## Compatibility
 
@@ -13,7 +13,7 @@ This covers many devices released within roughly the last four years, as well as
 ## Activities
 
 - **Reach and place:** Drag a 56 dp dot into the centered 84 dp square.
-- **Move together:** Use three simultaneous touch pointers to move each dot to a square edge; all dots must be at the target border while the touches overlap.
+- **Move together:** Move two or three dots to touch or enter the center square, either together or one at a time.
 - **Name the object:** Identify a household object from three large word buttons: the correct spelling, a small misspelling, and a similar object.
 
 The object illustrations currently use system emoji as lightweight stand-ins; replace them with reviewed, culturally appropriate illustrations if this app is prepared for clinical or public release.
