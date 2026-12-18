@@ -47,6 +47,11 @@ private fun HandStepApp() {
                     multiple = true,
                     onBack = { currentScreen = AppScreen.Menu }
                 )
+                AppScreen.ReverseDots -> TargetActivity(
+                    multiple = true,
+                    reverse = true,
+                    onBack = { currentScreen = AppScreen.Menu }
+                )
                 AppScreen.Matching -> MatchingActivity(onBack = { currentScreen = AppScreen.Menu })
             }
         }

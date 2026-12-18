@@ -27,7 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-internal enum class AppScreen { Menu, SingleDot, MultiDot, Matching }
+internal enum class AppScreen { Menu, SingleDot, MultiDot, ReverseDots, Matching }
 
 @Composable
 internal fun MenuScreen(onChoose: (AppScreen) -> Unit) {
@@ -50,7 +50,9 @@ internal fun MenuScreen(onChoose: (AppScreen) -> Unit) {
         Spacer(Modifier.height(14.dp))
         MenuChoice("2", "Move together", "Coordinate several finger movements at once") { onChoose(AppScreen.MultiDot) }
         Spacer(Modifier.height(14.dp))
-        MenuChoice("3", "Name the object", "Match a household object to its name") { onChoose(AppScreen.Matching) }
+        MenuChoice("3", "Move outward", "Drag dots out of the central safe area") { onChoose(AppScreen.ReverseDots) }
+        Spacer(Modifier.height(14.dp))
+        MenuChoice("4", "Name the object", "Match a household object to its name") { onChoose(AppScreen.Matching) }
         Spacer(Modifier.height(20.dp))
         Text(
             "Practice at a comfortable pace. Stop if you feel pain or fatigue.",

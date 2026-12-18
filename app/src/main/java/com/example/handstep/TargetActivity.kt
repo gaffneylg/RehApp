@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -41,18 +42,23 @@ import kotlin.random.Random
 @Composable
 internal fun TargetActivity(
     multiple: Boolean,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    reverse: Boolean = false
 ) {
-    var completed by remember(multiple) { mutableStateOf(false) }
-    var singleDotCompleted by remember(multiple) { mutableStateOf(false) }
-    var completedReaches by remember(multiple) { mutableStateOf(0) }
-    var multiDotRound by remember(multiple) { mutableStateOf(0) }
+    var completed by remember(multiple, reverse) { mutableStateOf(false) }
+    var singleDotCompleted by remember(multiple, reverse) { mutableStateOf(false) }
+    var completedReaches by remember(multiple, reverse) { mutableStateOf(0) }
+    var multiDotRound by remember(multiple, reverse) { mutableStateOf(0) }
 
-    val title = if (multiple) "Move together" else "Drag & Drop"
-    val instruction = if (multiple) {
-        "Try moving the dots together, or place them one at a time. The level is complete when every dot touches the square."
-    } else {
-        "Drag the dot into the center square."
+    val title = when {
+        reverse -> "Move outward"
+        multiple -> "Move together"
+        else -> "Drag & Drop"
+    }
+    val instruction = when {
+        reverse -> "Drag the dots out of the central safe area and across the screen edge of the area."
+        multiple -> "Try moving the dots together, or place them one at a time. The level is complete when every dot touches the square."
+        else -> "Drag the dot into the center square."
     }
 
     Column(
@@ -73,7 +79,7 @@ internal fun TargetActivity(
         Text(
             text = when {
                 completed || singleDotCompleted -> "Great work! Target reached."
-                !multiple && completedReaches > 0 -> "Reach $completedReaches complete. The dot has moved."
+                !multiple && !reverse && completedReaches > 0 -> "Reach $completedReaches complete. The dot has moved."
                 else -> "Move at your own pace."
             },
             fontSize = 16.sp,
@@ -83,28 +89,30 @@ internal fun TargetActivity(
         Spacer(Modifier.height(8.dp))
         TargetBoard(
             multiple = multiple,
+            reverse = reverse,
             completed = completed || singleDotCompleted,
-            round = if (multiple) multiDotRound else completedReaches,
+            round = if (multiple || reverse) multiDotRound else completedReaches,
             onComplete = {
-                if (multiple) completed = true else singleDotCompleted = true
+                if (multiple || reverse) completed = true else singleDotCompleted = true
             },
             modifier = Modifier.fillMaxWidth().weight(1f)
         )
     }
 
-    if (completed || (!multiple && singleDotCompleted)) {
+    if (completed || (!multiple && !reverse && singleDotCompleted)) {
         AlertDialog(
             onDismissRequest = {},
             title = { Text("Level complete!") },
             text = {
                 Text(
-                    if (multiple) "You moved every dot to the square. What would you like to do next?"
+                    if (reverse) "You moved every dot completely outside the central safe area. What would you like to do next?"
+                    else if (multiple) "You moved every dot to the square. What would you like to do next?"
                     else "You moved the dot into the square. What would you like to do next?"
                 )
             },
             confirmButton = {
                 Button(onClick = {
-                    if (multiple) {
+                    if (multiple || reverse) {
                         multiDotRound += 1
                         completed = false
                     } else {
@@ -127,43 +135,57 @@ internal fun TargetActivity(
 @Composable
 private fun TargetBoard(
     multiple: Boolean,
+    reverse: Boolean,
     completed: Boolean,
     round: Int,
     onComplete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val initialDots = remember(multiple, round) {
-        if (multiple) {
-            val dotCount = Random.nextInt(from = 2, until = 4)
-            listOf(
-                Offset(0.16f, 0.18f), Offset(0.84f, 0.18f),
-                Offset(0.16f, 0.82f), Offset(0.84f, 0.82f),
-                Offset(0.5f, 0.12f), Offset(0.5f, 0.88f)
-            ).shuffled().take(dotCount)
-        } else {
-            var position: Offset
-            do {
-                position = Offset(
-                    x = Random.nextFloat() * 0.76f + 0.12f,
-                    y = Random.nextFloat() * 0.76f + 0.12f
-                )
-            } while (abs(position.x - 0.5f) < 0.22f && abs(position.y - 0.5f) < 0.22f)
-            listOf(position)
+    val initialDots = remember(multiple, reverse, round) {
+        when {
+            reverse -> {
+                val dotCount = Random.nextInt(from = 2, until = 4)
+                if (dotCount == 2) {
+                    listOf(Offset(0.46f, 0.50f), Offset(0.54f, 0.50f))
+                } else {
+                    listOf(Offset(0.50f, 0.46f), Offset(0.46f, 0.54f), Offset(0.54f, 0.54f))
+                }
+            }
+            multiple -> {
+                val dotCount = Random.nextInt(from = 2, until = 4)
+                listOf(
+                    Offset(0.16f, 0.18f), Offset(0.84f, 0.18f),
+                    Offset(0.16f, 0.82f), Offset(0.84f, 0.82f),
+                    Offset(0.5f, 0.12f), Offset(0.5f, 0.88f)
+                ).shuffled().take(dotCount)
+            }
+            else -> {
+                var position: Offset
+                do {
+                    position = Offset(
+                        x = Random.nextFloat() * 0.76f + 0.12f,
+                        y = Random.nextFloat() * 0.76f + 0.12f
+                    )
+                } while (abs(position.x - 0.5f) < 0.22f && abs(position.y - 0.5f) < 0.22f)
+                listOf(position)
+            }
         }
     }
-    var dots by remember(multiple, round) { mutableStateOf(initialDots) }
+    var dots by remember(multiple, reverse, round) { mutableStateOf(initialDots) }
 
     Canvas(
         modifier = modifier
             .background(Color.White, RoundedCornerShape(24.dp))
             .semantics {
-                contentDescription = if (multiple) {
+                contentDescription = if (reverse) {
+                    "Touch exercise board. ${dots.size} dots begin inside the central safe area, which covers half the screen width and height. Drag every dot completely outside the safe area."
+                } else if (multiple) {
                     "Touch exercise board. ${dots.size} orange dots surround a green center square. Try dragging them together, or move them one at a time. The level completes when all dots touch the square."
                 } else {
                     "Touch exercise board. Drag the orange dot into the green center square."
                 }
             }
-            .pointerInput(multiple, completed, round) {
+            .pointerInput(multiple, reverse, completed, round) {
                 if (completed) return@pointerInput
                 val dotRadius = 28.dp.toPx()
                 val squareHalf = 42.dp.toPx()
@@ -196,20 +218,39 @@ private fun TargetBoard(
                         }
 
                         val center = Offset(size.width / 2f, size.height / 2f)
-                        val allDotsTouching = dots.all { dot ->
-                            val point = Offset(dot.x * size.width, dot.y * size.height)
-                            val nearestSquarePoint = Offset(
-                                x = point.x.coerceIn(center.x - squareHalf, center.x + squareHalf),
-                                y = point.y.coerceIn(center.y - squareHalf, center.y + squareHalf)
-                            )
-                            (point - nearestSquarePoint).getDistance() <= dotRadius
-                        }
-                        if (multiple && allDotsTouching) onComplete()
-                        if (!multiple && dots.single().let { dot ->
+                        if (reverse) {
+                            val safeHalfWidth = size.width / 4f
+                            val safeHalfHeight = size.height / 4f
+                            val safeLeft = center.x - safeHalfWidth
+                            val safeRight = center.x + safeHalfWidth
+                            val safeTop = center.y - safeHalfHeight
+                            val safeBottom = center.y + safeHalfHeight
+                            val allDotsOutside = dots.all { dot ->
                                 val point = Offset(dot.x * size.width, dot.y * size.height)
-                                abs(point.x - center.x) <= squareHalf && abs(point.y - center.y) <= squareHalf
+                                val nearestSafePoint = Offset(
+                                    x = point.x.coerceIn(safeLeft, safeRight),
+                                    y = point.y.coerceIn(safeTop, safeBottom)
+                                )
+                                (point - nearestSafePoint).getDistance() >= dotRadius
                             }
-                        ) onComplete()
+                            if (allDotsOutside) onComplete()
+                        }
+                        if (!reverse) {
+                            val allDotsTouching = dots.all { dot ->
+                                val point = Offset(dot.x * size.width, dot.y * size.height)
+                                val nearestSquarePoint = Offset(
+                                    x = point.x.coerceIn(center.x - squareHalf, center.x + squareHalf),
+                                    y = point.y.coerceIn(center.y - squareHalf, center.y + squareHalf)
+                                )
+                                (point - nearestSquarePoint).getDistance() <= dotRadius
+                            }
+                            if (multiple && allDotsTouching) onComplete()
+                            if (!multiple && dots.single().let { dot ->
+                                    val point = Offset(dot.x * size.width, dot.y * size.height)
+                                    abs(point.x - center.x) <= squareHalf && abs(point.y - center.y) <= squareHalf
+                                }
+                            ) onComplete()
+                        }
                     } while (event.changes.any { it.pressed } || pointerToDot.isNotEmpty())
                 }
             }
@@ -217,17 +258,38 @@ private fun TargetBoard(
         val dotRadius = 28.dp.toPx()
         val squareHalf = 42.dp.toPx()
         val center = Offset(size.width / 2f, size.height / 2f)
-        drawRect(
-            color = HandStepColors.target,
-            topLeft = Offset(center.x - squareHalf, center.y - squareHalf),
-            size = Size(squareHalf * 2f, squareHalf * 2f)
-        )
-        drawRect(
-            color = HandStepColors.teal,
-            topLeft = Offset(center.x - squareHalf, center.y - squareHalf),
-            size = Size(squareHalf * 2f, squareHalf * 2f),
-            style = Stroke(width = 3.dp.toPx())
-        )
+        if (reverse) {
+            val safeWidth = size.width * 0.5f
+            val safeHeight = size.height * 0.5f
+            val safeTopLeft = Offset(center.x - safeWidth / 2f, center.y - safeHeight / 2f)
+            val safeSize = Size(safeWidth, safeHeight)
+            val safeCorner = CornerRadius(16.dp.toPx())
+            drawRoundRect(
+                color = HandStepColors.target.copy(alpha = 0.72f),
+                topLeft = safeTopLeft,
+                size = safeSize,
+                cornerRadius = safeCorner
+            )
+            drawRoundRect(
+                color = HandStepColors.teal,
+                topLeft = safeTopLeft,
+                size = safeSize,
+                cornerRadius = safeCorner,
+                style = Stroke(width = 4.dp.toPx())
+            )
+        } else {
+            drawRect(
+                color = HandStepColors.target,
+                topLeft = Offset(center.x - squareHalf, center.y - squareHalf),
+                size = Size(squareHalf * 2f, squareHalf * 2f)
+            )
+            drawRect(
+                color = HandStepColors.teal,
+                topLeft = Offset(center.x - squareHalf, center.y - squareHalf),
+                size = Size(squareHalf * 2f, squareHalf * 2f),
+                style = Stroke(width = 3.dp.toPx())
+            )
+        }
         if (!completed) dots.forEach { dot ->
             drawCircle(HandStepColors.dot, dotRadius, Offset(dot.x * size.width, dot.y * size.height))
             drawCircle(Color.White, dotRadius, Offset(dot.x * size.width, dot.y * size.height), style = Stroke(width = 2.dp.toPx()))
